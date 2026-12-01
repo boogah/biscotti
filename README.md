@@ -1,79 +1,116 @@
 # Biscotti
 
-## Description
+Lets each user pick how long their "Remember Me" login lasts: the WordPress default of 14 days, three months, six months, or a year.
 
-Biscotti is a plugin that modifies the expiration of the logged in user cookie in WordPress. Choose from the default WordPress expiration (14 days), three months (90 days), six months (180 days), or one year (365 days). Because some folks hate to have to keep entering their passwords.
+## Why it exists
+
+WordPress logs you out after 14 days, even when you check "Remember Me." On a site you visit every day from the same laptop, that means retyping your password twice a month.
+
+Some folks hate having to keep entering their passwords. Biscotti lets each user stretch their own login cookie and leaves everyone else on the default.
+
+## How it works
+
+Biscotti adds a "Login Cookie Expiration" dropdown to the profile screen and stores the choice in the `biscotti_login_cookie_expiration` user meta key.
+
+At login, Biscotti filters `auth_cookie_expiration`. When the user checked "Remember Me," it swaps core's 14 days for the length they picked. Logins without "Remember Me" keep core's two-day browser session limit, so a shared computer never holds a login that lasts for months.
+
+Save a new length on your own profile and Biscotti re-issues your login cookie on the spot, as long as your current login used "Remember Me." It starts a fresh session with the new expiration and retires the old one.
+
+Admins can set the length for other users from their profile screens. The change applies at that user's next "Remember Me" login.
+
+## Requirements
+
+- WordPress 6.0 or later
+- PHP 8.3 or later
 
 ## Installation
 
-To install this plugin, drop `biscotti.php` into your site's `wp-content/plugins` directory and activate it.
+1. Search for Biscotti under Plugins > Add New Plugin, or upload the `biscotti` directory to `/wp-content/plugins/`.
+2. Activate it.
+3. Go to Users > Profile and pick a length under "Login Cookie Expiration."
+
+Biscotti lives on [WordPress.org](https://wordpress.org/plugins/biscotti/) and also supports [Git Updater](https://git-updater.com/).
 
 ## Usage
 
-Once the plugin has been activated, a new option will be available in the WordPress dashboard under "User -> Profile" called "Login Cookie Expiration". There, you can select the cookie expiration from the following options on a per-account basis:
+There's no settings page. Each user picks their own length on their profile:
 
-- **Default (14 days)** - WordPress's standard expiration
-- **3 months (90 days)** - Extended expiration for frequent users
-- **6 months (180 days)** - Longer expiration for regular users
-- **1 year (365 days)** - Maximum expiration for power users
+- **Default (14 days):** the WordPress default
+- **3 months (90 days)**
+- **6 months (180 days)**
+- **1 year (365 days)**
 
-After updating this setting, you *will* need to log out and back into WordPress for your new cookie expiration value to take effect.
+Enjoy your long cookie.
 
-Enjoy your long cookie!
+### WP-CLI
 
-## WP-CLI Commands
+`<user>` accepts a user ID, email, or login.
 
-As of version 2.1.0, Biscotti includes WP-CLI commands for managing a user's logged in session cookie expiration.
-
-### `wp biscotti get <user_id>`
-
-Retrieves the current cookie expiration setting for a user.
-
-#### Parameters
-
-- `<user_id>` — The ID of the user.
-
-#### Examples
-
-Get the logged in session cookie expiration for user ID 123:
+Check a user's setting:
 
 ```bash
-wp biscotti get 123
+wp biscotti get admin
 ```
 
-Example output:
 ```
-Cookie expiration for johndoe (ID: 123): 1 year (365 days)
+Cookie expiration for admin (ID: 1): 1 year (365 days)
 ```
 
-### `wp biscotti set <user_id> <expiration>`
-
-Sets the logged in session cookie expiration for a user.
-
-#### Parameters
-
-- `<user_id>` — The ID of the user.
-- `<expiration>` — The expiration duration. Must be one of:
-  - `default` — WordPress default (14 days)
-  - `3 months` — 90 days
-  - `6 months` — 180 days
-  - `1 year` — 365 days
-
-#### Examples
-
-Set a user's cookie expiration to 1 year:
+Change it. The value must be `default`, `3 months`, `6 months`, or `1 year`:
 
 ```bash
 wp biscotti set 123 '1 year'
+wp biscotti set jane@example.com default
 ```
 
-Reset a user to the default expiration:
+## FAQ
 
-```bash
-wp biscotti set 123 default
-```
+**Do I need to log out after changing the setting?**
+
+Nope, as long as you logged in with "Remember Me." Biscotti re-issues your cookie when you save. Otherwise, the new length kicks in the next time you check "Remember Me."
+
+**Why does it ignore logins without "Remember Me"?**
+
+Leaving that box unchecked asks WordPress to forget you when the browser closes. Browsers that restore your tabs on restart can restore session cookies too, so Biscotti leaves those logins at core's two days.
+
+**Can different users pick different lengths?**
+
+Yep. The setting lives on each user's profile.
+
+**What happens when I delete the plugin?**
+
+Biscotti deletes the `biscotti_login_cookie_expiration` meta for every user. Logins that are already active keep their current expiration until they run out or the user logs out.
+
+## About the name
+
+Biscotti are long cookies. This plugin stretches how long your login cookie stays valid.
+
+Ergo, long cookies.
 
 ## Changelog
+
+### 3.1.0
+
+**Security**
+
+- Fixed long expirations applying to logins without "Remember Me." Those logins now keep core's two-day limit.
+
+**Added**
+
+- Added an instant cookie refresh when you save your own setting while logged in with "Remember Me."
+- Added login and email lookups to `wp biscotti get` and `wp biscotti set`.
+
+**Changed**
+
+- Changed uninstall to delete user meta with `delete_metadata()`, so it no longer flushes the whole object cache.
+- Changed the `auth_cookie_expiration` callback to accept loosely typed arguments, so a plugin passing `null` no longer causes a fatal error.
+- Changed the profile help text to explain the "Remember Me" requirement.
+- Changed the minimum PHP version to 8.3.
+
+**Removed**
+
+- Removed the "settings updated" notice, which WordPress discarded on redirect before anyone saw it.
+- Removed the text domain loader and `Domain Path` header. WordPress.org loads translations without them.
 
 ### 3.0.0
 
@@ -129,3 +166,7 @@ Initial release. Simple plugin that forced login cookie expiration for every use
 All plugin code is (currently) Jason Cosper's fault.
 Plugin header image courtesy of Terri Bateman.
 Plugin icon courtesy of Toora Khan from Noun Project.
+
+## License
+
+GPL-2.0-or-later

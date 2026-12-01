@@ -14,18 +14,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-// Define the meta key (must match the one in biscotti.php).
-$meta_key = 'biscotti_login_cookie_expiration';
-
-// Remove user meta for all users.
-global $wpdb;
-
-// Delete all user meta entries for this plugin.
-$wpdb->delete(
-	$wpdb->usermeta,
-	array( 'meta_key' => $meta_key ),
-	array( '%s' )
-);
-
-// Clear any cached user meta.
-wp_cache_flush();
+// Delete the setting for every user. This clears each affected user's meta
+// cache instead of flushing the whole object cache.
+delete_metadata( 'user', 0, 'biscotti_login_cookie_expiration', '', true );
