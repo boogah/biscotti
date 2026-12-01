@@ -83,7 +83,9 @@ Biscotti deletes the `biscotti_login_cookie_expiration` meta for every user. Log
 
 ## About the name
 
-Biscotti are cookies. This plugin is about cookies.
+Biscotti are long cookies. This plugin stretches how long your login cookie stays valid.
+
+Ergo, long cookies.
 
 ## Changelog
 
